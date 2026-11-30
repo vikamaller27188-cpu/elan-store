@@ -1,78 +1,46 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabaseClient';
+import { useAuth } from '../context/AuthContext';
+import { useFavorites } from '../context/FavoritesContext';
+import ProductCard from '../components/ProductCard';
 
 export default function FavoritesPage() {
-  // Переносим товары в состояние (useState)
-  const [favorites, setFavorites] = useState([
-    {
-      id: 1,
-      brand: 'SAINT LAURENT',
-      name: 'Черные туфли из лакированной кожи',
-      size: '37',
-      price: 70000,
-      image: '/images/products/product4.png',
-    },
-    {
-      id: 2,
-      brand: 'CHRISTIAN DIOR',
-      name: 'Белая сумка через плечо Book Tote',
-      size: 'One size',
-      price: 489000,
-      image: '/images/products/product3.png',
-    },
-    {
-      id: 3,
-      brand: 'VERSACE',
-      name: 'Черный кожаный корсет',
-      size: 'M',
-      price: 56000,
-      image: '/images/products/product5.png',
-    },
-    {
-      id: 4,
-      brand: 'MICHAEL KORS',
-      name: 'Желтая кожаная сумка с короткими ручками',
-      size: 'One size',
-      price: 40000,
-      image: '/images/products/product6.png',
-    },
-  ]);
+  const { user } = useAuth();
+  const { favorites } = useFavorites();
+  const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Функция удаления товара по id
-  const handleRemove = (id: number) => {
-    setFavorites(favorites.filter((item) => item.id !== id));
-  };
+  useEffect(() => {
+    if (!user || favorites.length === 0) {
+      setProducts([]);
+      setLoading(false);
+      return;
+    }
+    async function fetchProducts() {
+      const { data } = await supabase
+        .from('products')
+        .select('*')
+        .in('id', favorites);
+      setProducts(data || []);
+      setLoading(false);
+    }
+    fetchProducts();
+  }, [favorites, user]);
+
+  if (!user) return <p>Пожалуйста, войдите в аккаунт</p>;
+  if (loading) return <p>Загрузка...</p>;
 
   return (
     <>
       <h1 className="page-title">Избранное</h1>
-      
       <section className="favorites-section">
         <h2 className="section-title">Сохраненные товары</h2>
-
-        {favorites.length === 0 ? (
-          <p style={{ marginTop: '20px', fontStyle: 'italic' }}>В избранном пока пусто</p>
+        {products.length === 0 ? (
+          <p style={{ fontStyle: 'italic' }}>В избранном пока пусто</p>
         ) : (
-          <div className="favorites-grid">
-            {favorites.map((item) => (
-              <div key={item.id} className="favorite-card">
-                <img src={item.image} alt={item.name} className="favorite-img" />
-                
-                <div className="favorite-info">
-                  <p className="brand">{item.brand}</p>
-                  <p className="name">{item.name}</p>
-                  <p className="size">Размер: {item.size}</p>
-                  
-                  <div className="favorite-actions">
-                    <button className="btn-price">
-                      {item.price.toLocaleString('ru-RU')} ₽
-                    </button>
-                    {/* Привязываем функцию удаления к кнопке */}
-                    <button className="btn-remove" onClick={() => handleRemove(item.id)}>
-                      убрать
-                    </button>
-                  </div>
-                </div>
-              </div>
+          <div className="products">
+            {products.map((p) => (
+              <ProductCard key={p.id} id={p.id} name={p.name} price={p.price} brand={p.brand} image={p.image} category={p.category} />
             ))}
           </div>
         )}

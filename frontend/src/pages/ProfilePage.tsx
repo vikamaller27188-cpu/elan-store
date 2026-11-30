@@ -1,6 +1,16 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function ProfilePage() {
+  const { user } = useAuth();
+
+  // Достаём имя из метаданных пользователя
+  const fullName = user?.user_metadata?.full_name || 'Гость';
+  
+  // Разделяем имя на имя и фамилию
+  const [firstName, ...rest] = fullName.split(' ');
+  const lastName = rest.join(' ') || '';
+
   return (
     <>
       <h1 className="page-title">Личный кабинет</h1>
@@ -11,7 +21,6 @@ export default function ProfilePage() {
           <h2 className="section-title">Профиль</h2>
           
           <div className="profile-info">
-            {/* Теперь используем локальную картинку */}
             <img 
               src="/images/avatar.png" 
               alt="Аватар" 
@@ -19,9 +28,9 @@ export default function ProfilePage() {
             />
             
             <div className="profile-text">
-              <p>Имя: <strong>Мария</strong></p>
-              <p>Фамилия: <strong>Савченко</strong></p>
-              <p>Возраст: <strong>24</strong></p>
+              <p>Имя: <strong>{firstName}</strong></p>
+              <p>Фамилия: <strong>{lastName}</strong></p>
+              <p>Email: <strong>{user?.email}</strong></p>
             </div>
           </div>
         </div>

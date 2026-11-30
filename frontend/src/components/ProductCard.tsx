@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { useCart } from '../context/CartContext';
+import { useFavorites } from '../context/FavoritesContext';
 
 interface ProductCardProps {
   id?: number;
@@ -20,8 +21,25 @@ export default function ProductCard({
   category = 'clothing' 
 }: ProductCardProps) {
   const { addToCart } = useCart();
+  const { addToFavorites, removeFromFavorites, isFavorite } = useFavorites();
   const [showToast, setShowToast] = useState(false);
 
+  // Проверяем, находится ли товар в избранном
+  const isFav = isFavorite(id);
+
+  // Обработчик клика по сердечку
+  const handleFavoriteClick = async (e: React.MouseEvent) => {
+    e.preventDefault(); // Останавливаем переход на страницу товара
+    e.stopPropagation(); // Останавливаем всплытие события
+    
+    if (isFav) {
+      await removeFromFavorites(id);
+    } else {
+      await addToFavorites(id);
+    }
+  };
+
+  // Обработчик добавления в корзину
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -38,14 +56,20 @@ export default function ProductCard({
     });
     
     setShowToast(true);
-  
-    setTimeout(() => {
-      setShowToast(false);
-    }, 3000);
+    setTimeout(() => setShowToast(false), 3000);
   };
 
   return (
-    <Link to={`/product/${id}`} className="card">
+    <Link to={`/product/${id}`} className="card" style={{ position: 'relative' }}>
+      {/* Кнопка избранного (сердечко) */}
+      <button 
+        className="fav-btn" 
+        onClick={handleFavoriteClick}
+        aria-label={isFav ? 'Убрать из избранного' : 'Добавить в избранное'}
+      >
+        {isFav ? '❤️' : '♡'}
+      </button>
+
       <img src={image} alt={name} />
       <p className="brand">{brand}</p>
       <p className="name">{name}</p>
@@ -57,6 +81,8 @@ export default function ProductCard({
       >
         В корзину
       </button>
+
+      {/* Красивое всплывающее уведомление */}
       {showToast && (
         <div className="custom-toast">
           <p>Товар добавлен в корзину!</p>

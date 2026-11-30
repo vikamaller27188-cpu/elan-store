@@ -11,6 +11,7 @@ export default function CheckoutPage() {
   
   const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false); // <-- Новое состояние
 
   const totalPrice = cartItems.reduce((sum, item) => sum + item.price, 0);
 
@@ -29,14 +30,10 @@ export default function CheckoutPage() {
 
     setLoading(true);
 
-    // 1. Создаем заказ в таблице orders
+    // 1. Создаем заказ
     const { data: order, error: orderError } = await supabase
       .from('orders')
-      .insert({ 
-        user_id: user.id, 
-        total_price: totalPrice, 
-        delivery_address: address 
-      })
+      .insert({ user_id: user.id, total_price: totalPrice, delivery_address: address })
       .select()
       .single();
 
@@ -46,7 +43,7 @@ export default function CheckoutPage() {
       return;
     }
 
-    // 2. Добавляем товары в order_items
+    // 2. Добавляем товары
     const orderItems = cartItems.map((item) => ({
       order_id: order.id,
       product_id: item.id,
@@ -66,8 +63,8 @@ export default function CheckoutPage() {
     // 3. Очищаем корзину
     cartItems.forEach((item) => removeFromCart(item.id));
 
-    alert('Заказ успешно оформлен!');
-    navigate('/profile/orders');
+    // Вместо alert показываем красивое окно
+    setShowSuccess(true);
   };
 
   return (
@@ -100,6 +97,30 @@ export default function CheckoutPage() {
           <Link to="/cart" className="back-link">← Вернуться в корзину</Link>
         </div>
       </div>
+
+      {/* КРАСИВОЕ ОКНО УСПЕХА */}
+      {showSuccess && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2>Заказ успешно оформлен!</h2>
+            <p>Спасибо за покупку! Мы свяжемся с вами для подтверждения доставки.</p>
+            <button 
+              className="btn-login" 
+              onClick={() => navigate('/profile/orders')}
+              style={{ width: '100%', marginTop: '10px' }}
+            >
+              Перейти к истории заказов
+            </button>
+            <Link 
+              to="/" 
+              className="back-link" 
+              style={{ display: 'block', marginTop: '16px', textAlign: 'center' }}
+            >
+              Вернуться на главную
+            </Link>
+          </div>
+        </div>
+      )}
     </>
   );
 }

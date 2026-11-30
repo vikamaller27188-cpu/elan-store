@@ -29,26 +29,39 @@ export default function OrdersPage() {
   return (
     <>
       <h1 className="page-title">История заказов</h1>
-      <div className="profile-card">
+      
+      <div className="orders-list">
         {orders.length === 0 ? (
-          <p>У вас пока нет заказов.</p>
+          <p style={{ fontStyle: 'italic' }}>У вас пока нет заказов.</p>
         ) : (
           orders.map((order) => (
-            <div key={order.id} style={{ marginBottom: '20px', borderBottom: '1px solid #ccc', paddingBottom: '15px' }}>
-              <p><strong>Заказ №{order.id}</strong> от {new Date(order.created_at).toLocaleDateString()}</p>
-              <p>Статус: {order.status}</p>
-              <p>Сумма: {order.total_price.toLocaleString('ru-RU')} ₽</p>
-              <p>Адрес: {order.delivery_address}</p>
-              
-              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+            <div key={order.id} className="order-card">
+              {/* Заголовок заказа */}
+              <div className="order-header">
+                <h3>Ваш заказ</h3>
+                <span className={`order-status ${order.status === 'Новый' ? 'status-new' : ''}`}>
+                  {order.status}
+                </span>
+              </div>
+
+              {/* Информация о заказе */}
+              <div className="order-info">
+                <p><strong>Дата:</strong> {new Date(order.created_at).toLocaleDateString('ru-RU')}</p>
+                <p><strong>Сумма:</strong> {order.total_price.toLocaleString('ru-RU')} ₽</p>
+                <p><strong>Адрес:</strong> {order.delivery_address}</p>
+              </div>
+
+              {/* Список товаров */}
+              <div className="order-items">
                 {order.order_items.map((item: any) => (
-                  <div key={item.id} style={{ textAlign: 'center' }}>
+                  <div key={item.id} className="order-item">
                     <img 
                       src={item.products.image} 
                       alt={item.products.name} 
-                      style={{ width: '60px', height: '60px', objectFit: 'contain', background: '#fff', borderRadius: '8px' }} 
+                      className="order-item-img"
                     />
-                    <p style={{ fontSize: '12px', marginTop: '5px' }}>{item.products.name}</p>
+                    <p>{item.products.name}</p>
+                    <p className="order-item-size">Размер: {item.size}</p>
                   </div>
                 ))}
               </div>
